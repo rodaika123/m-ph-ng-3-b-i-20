@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm Tra Kiến Thức: Bài 20 - Khái Quát Về Vi Sinh Vật (Sinh Học 10)</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-light: #ccfbf1;
+            --primary-dark: #115e59;
+            --secondary: #0284c7;
+            --bg: #f0fdf4;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --border: #cbd5e1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 25px 30px; border-radius: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        header h1 { font-size: 1.5rem; font-weight: 700; }
+        .student-badge { background: rgba(255, 255, 255, 0.2); padding: 8px 16px; border-radius: 30px; font-weight: 600; font-size: 0.9rem; display: none; }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.75); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .modal-card { background: white; padding: 35px; border-radius: 20px; width: 100%; max-width: 450px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+        .form-group input { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 1rem; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .section-card { background: var(--card-bg); border-radius: 16px; padding: 25px; margin-bottom: 24px; border: 1px solid #e2e8f0; }
+        .section-title { display: flex; align-items: center; gap: 10px; color: var(--primary-dark); font-size: 1.2rem; font-weight: 700; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-light); }
+        .badge-type { background: var(--primary-light); color: var(--primary-dark); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; }
+        .question-block { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px dashed #e2e8f0; }
+        .q-text { font-weight: 600; font-size: 1.05rem; margin-bottom: 12px; }
+        .options-grid { display: grid; gap: 10px; }
+        .option-label { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; }
+        .word-bank { display: flex; flex-wrap: wrap; gap: 10px; background: #f1f5f9; padding: 15px; border-radius: 12px; margin-bottom: 18px; border: 2px dashed #94a3b8; min-height: 58px; }
+        .drag-item { background: white; color: var(--primary-dark); border: 2px solid var(--primary); padding: 6px 14px; border-radius: 8px; font-weight: 600; cursor: grab; user-select: none; }
+        .drop-zone { display: inline-flex; align-items: center; justify-content: center; min-width: 150px; min-height: 36px; padding: 4px 12px; margin: 2px 4px; border: 2px dashed var(--secondary); border-radius: 8px; background: #f0f9ff; color: var(--secondary); font-weight: 600; cursor: pointer; }
+        .drop-zone.filled { background: white; border-style: solid; border-color: var(--primary); color: var(--primary-dark); }
+        .nutri-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .nutri-table th, .nutri-table td { border: 1px solid #cbd5e1; padding: 12px; text-align: left; font-size: 0.95rem; }
+        .nutri-table th { background: var(--primary-light); color: var(--primary-dark); }
+        .nutri-table .drop-zone { width: 100%; min-width: 130px; margin: 0; }
+        .explanation-box { margin-top: 12px; padding: 14px 16px; border-radius: 10px; font-size: 0.92rem; display: none; }
+        .explanation-box.correct { background: var(--success-bg); border-left: 4px solid var(--success); color: #14532d; }
+        .explanation-box.wrong { background: var(--danger-bg); border-left: 4px solid var(--danger); color: #7f1d1d; }
+        #result-panel { display: none; background: white; border-radius: 16px; padding: 30px; margin-bottom: 24px; border: 2px solid var(--primary); text-align: center; }
+        .score-circle { width: 130px; height: 130px; border-radius: 50%; background: var(--primary-light); color: var(--primary-dark); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 16px; border: 5px solid var(--primary); }
+        .score-number { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+        .score-sub { font-size: 0.85rem; font-weight: 600; margin-top: 4px; }
+        .action-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-card">
+            <h2>🧬 Kiểm Tra Sinh Học 10</h2>
+            <p><strong>Bài 20: Khái quát về vi sinh vật</strong><br>Vui lòng nhập đầy đủ thông tin trước khi bắt đầu.</p>
+            <form id="student-form">
+                <div class="form-group">
+                    <label for="student-name">Họ và tên học sinh *</label>
+                    <input type="text" id="student-name" placeholder="Nguyễn Văn An" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-class">Lớp *</label>
+                    <input type="text" id="student-class" placeholder="10A1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Bắt đầu làm bài 🚀</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div>
+                <h1>BÀI KIỂM TRA: KHÁI QUÁT VỀ VI SINH VẬT</h1>
+                <p>Sinh học 10 - Kết nối tri thức với cuộc sống (Mục I & II)</p>
+            </div>
+            <div class="student-badge" id="header-student-info"></div>
+        </header>
+
+        <div id="result-panel">
+            <h2 style="color: var(--primary-dark); margin-bottom: 15px;">🎉 KẾT QUẢ BÀI LÀM</h2>
+            <div class="score-circle">
+                <span class="score-number" id="final-score">0</span>
+                <span class="score-sub" id="correct-count">0/14 ý đúng</span>
+            </div>
+            <p id="feedback-message" style="font-weight: 600; font-size: 1.05rem; margin-bottom: 10px;"></p>
+            <p id="status-message" style="font-size: 0.95rem; color: var(--success); font-weight: 600; margin-bottom: 15px;"></p>
+            
+            <div class="action-buttons">
+                <button type="button" class="btn btn-secondary" onclick="exportReportCSV()">📥 Tải file điểm (.CSV dự phòng)</button>
+                <button type="button" class="btn btn-primary" onclick="location.reload()">🔄 Làm lại bài</button>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 15px;">👇 Kéo xuống dưới để xem giải thích chi tiết từng câu đúng/sai.</p>
+        </div>
+
+        <form id="quiz-form">
+            <div class="section-card">
+                <div class="section-title">
+                    <span class="badge-type">PHẦN 1 (6 điểm)</span>
+                    <span>Trắc nghiệm nhiều lựa chọn</span>
+                </div>
+                <div id="mcq-container"></div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">
+                    <span class="badge-type">PHẦN 2 (2 điểm)</span>
+                    <span>Kéo thả từ khóa hoàn thành kiến thức</span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">💡 <em>Chạm/kéo thẻ từ khóa thả vào ô trống tương ứng.</em></p>
+                <div class="word-bank" id="bank-part2"></div>
+                <div class="question-block">
+                    <p class="q-text">Câu 7: Phân loại các nhóm vi sinh vật (Hình 20.1)</p>
+                    <p style="line-height: 2.3;">
+                        1. <strong>Vi sinh vật nhân sơ</strong> gồm: <span class="drop-zone" data-part="2" data-answer="Vi khuẩn">Thả vào đây</span> và <span class="drop-zone" data-part="2" data-answer="Archaea">Thả vào đây</span>.<br>
+                        2. <strong>Vi sinh vật nhân thực</strong> gồm: <span class="drop-zone" data-part="2" data-answer="Nấm, tảo đơn bào, động vật nguyên sinh">Thả vào đây</span> và <span class="drop-zone" data-part="2" data-answer="Nấm, tảo đa bào kích thước hiển vi">Thả vào đây</span>.
+                    </p>
+                    <div class="explanation-box" id="exp-part2"></div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">
+                    <span class="badge-type">PHẦN 3 (2 điểm)</span>
+                    <span>Bảng 20: Các kiểu dinh dưỡng của vi sinh vật</span>
+                </div>
+                <div class="word-bank" id="bank-part3"></div>
+                <div class="question-block">
+                    <table class="nutri-table">
+                        <thead>
+                            <tr><th>Hình thức</th><th>Nguồn năng lượng</th><th>Nguồn carbon</th><th>VSV điển hình</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Quang tự dưỡng</strong></td>
+                                <td>Ánh sáng</td>
+                                <td><span class="drop-zone" data-part="3" data-answer="CO₂, HCO₃⁻ hoặc chất vô cơ tương tự">Thả vào đây</span></td>
+                                <td>Vi khuẩn lam, trùng roi, tảo</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hoá tự dưỡng</strong></td>
+                                <td><span class="drop-zone" data-part="3" data-answer="Chất vô cơ (H₂S, NH₃, Fe²⁺...)">Thả vào đây</span></td>
+                                <td>CO₂, HCO₃⁻ hoặc chất vô cơ tương tự</td>
+                                <td>Vi khuẩn nitrate hoá, oxy hoá hydrogen</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Quang dị dưỡng</strong></td>
+                                <td>Ánh sáng</td>
+                                <td><span class="drop-zone" data-part="3" data-answer="Chất hữu cơ">Thả vào đây</span></td>
+                                <td>Vi khuẩn không lưu huỳnh màu lục/tía</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hoá dị dưỡng</strong></td>
+                                <td>Chất hữu cơ</td>
+                                <td>Chất hữu cơ</td>
+                                <td><span class="drop-zone" data-part="3" data-answer="Nhiều vi khuẩn, nấm, động vật nguyên sinh">Thả vào đây</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="explanation-box" id="exp-part3"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="font-size: 1.15rem; padding: 16px;">✅ Nộp Bài & Xem Kết Quả</button>
+        </form>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxYmElMOuDLzZHqinZVviFXQMKu7aGO-hJYj8L-xLupEUKscKFrWs2VVXbcpsd3cS4Ung/exec";
+        let studentInfo = { name: "", className: "" };
+        let isSubmitted = false;
+        let lastReportData = null;
+
+        const mcqData = [
+            { id: "q1", question: "Câu 1: Đặc điểm chung giúp vi sinh vật có tốc độ chuyển hoá và sinh trưởng mạnh?", options: ["Kích thước lớn, đa bào phức tạp.", "Kích thước nhỏ, tỉ lệ diện tích S/V lớn.", "Tất cả đều có nhân hoàn chỉnh.", "Chỉ sống kí sinh."], correct: 1, explanation: "Tỉ lệ S/V lớn giúp hấp thụ và trao đổi chất cực nhanh qua bề mặt tế bào." },
+            { id: "q2", question: "Câu 2: Nhóm vi sinh vật nào chiếm khoảng 1/2 sinh khối trên Trái Đất?", options: ["Vi khuẩn (Bacteria)", "Vi nấm (Fungi)", "Động vật nguyên sinh", "Tảo đơn bào"], correct: 0, explanation: "Vi khuẩn là nhóm có số lượng và sinh khối lớn nhất trên Trái Đất." },
+            { id: "q3", question: "Câu 3: Loài vi khuẩn cực đoan Deinococcus radiodurans nổi tiếng vì:", options: ["Chịu áp suất đáy biển gấp 1.200 lần.", "Chịu nồng độ muối gấp 10 lần.", "Chịu phóng xạ cao gấp 3.000 lần mức gây chết.", "Sống ở miệng thuỷ nhiệt."], correct: 2, explanation: "Deinococcus radiodurans chịu được phóng xạ cực cao và môi trường chân không." },
+            { id: "q4", question: "Câu 4: Nhận định đúng về Archaea (Cổ khuẩn):", options: ["Là sinh vật nhân thực đa bào.", "Nhân sơ đơn bào, họ hàng gần với sinh vật nhân thực.", "Không sống ở môi trường khắc nghiệt.", "Thuộc động vật nguyên sinh."], correct: 1, explanation: "Archaea là sinh vật nhân sơ nhưng có tiến hoá gần gũi với sinh vật nhân thực." },
+            { id: "q5", question: "Câu 5: So với thực vật và động vật, vi sinh vật có thêm hai kiểu dinh dưỡng nào?", options: ["Quang tự dưỡng và Hoá dị dưỡng.", "Hoá tự dưỡng và Quang dị dưỡng.", "Quang tự dưỡng và Quang dị dưỡng.", "Hoá tự dưỡng và Hoá dị dưỡng."], correct: 1, explanation: "Vi sinh vật có thêm Hoá tự dưỡng và Quang dị dưỡng." },
+            { id: "q6", question: "Câu 6: Vi khuẩn không lưu huỳnh màu lục và tía thuộc kiểu dinh dưỡng:", options: ["Quang tự dưỡng", "Hoá tự dưỡng", "Quang dị dưỡng", "Hoá dị dưỡng"], correct: 2, explanation: "Năng lượng từ ánh sáng (Quang) + Carbon từ chất hữu cơ (dị dưỡng) = Quang dị dưỡng." }
+        ];
+
+        const wordsPart2 = ["Vi khuẩn", "Archaea", "Nấm, tảo đơn bào, động vật nguyên sinh", "Nấm, tảo đa bào kích thước hiển vi"];
+        const wordsPart3 = ["CO₂, HCO₃⁻ hoặc chất vô cơ tương tự", "Chất vô cơ (H₂S, NH₃, Fe²⁺...)", "Chất hữu cơ", "Nhiều vi khuẩn, nấm, động vật nguyên sinh"];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderMCQ();
+            initDragAndDrop('bank-part2', wordsPart2, 2);
+            initDragAndDrop('bank-part3', wordsPart3, 3);
+        });
+
+        document.getElementById('student-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('student-name').value.trim();
+            const className = document.getElementById('student-class').value.trim();
+            if (name && className) {
+                studentInfo = { name, className };
+                document.getElementById('login-modal').style.display = 'none';
+                const badge = document.getElementById('header-student-info');
+                badge.textContent = `👤 ${name} | Lớp: ${className}`;
+                badge.style.display = 'inline-block';
+            }
+        });
+
+        function renderMCQ() {
+            const container = document.getElementById('mcq-container');
+            const letters = ['A', 'B', 'C', 'D'];
+            container.innerHTML = mcqData.map(item => `
+                <div class="question-block" id="block-${item.id}">
+                    <p class="q-text">${item.question}</p>
+                    <div class="options-grid">
+                        ${item.options.map((opt, oIdx) => `
+                            <label class="option-label" id="lbl-${item.id}-${oIdx}">
+                                <input type="radio" name="${item.id}" value="${oIdx}">
+                                <span><strong>${letters[oIdx]}.</strong> ${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="explanation-box" id="exp-${item.id}"></div>
+                </div>
+            `).join('');
+        }
+
+        let selectedChip = null;
+        function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+        function initDragAndDrop(bankId, words, partNum) {
+            const bank = document.getElementById(bankId);
+            shuffle(words).forEach((word, index) => {
+                const chip = document.createElement('div');
+                chip.className = 'drag-item';
+                chip.textContent = word;
+                chip.dataset.word = word;
+                chip.dataset.part = partNum;
+                chip.id = `chip-${partNum}-${index}`;
+
+                chip.addEventListener('click', () => {
+                    if (isSubmitted) return;
+                    if (selectedChip === chip) {
+                        chip.style.background = 'white';
+                        chip.style.color = 'var(--primary-dark)';
+                        selectedChip = null;
+                    } else {
+                        document.querySelectorAll(`.drag-item[data-part="${partNum}"]`).forEach(c => {
+                            c.style.background = 'white';
+                            c.style.color = 'var(--primary-dark)';
+                        });
+                        chip.style.background = 'var(--primary)';
+                        chip.style.color = 'white';
+                        selectedChip = chip;
+                    }
+                });
+                bank.appendChild(chip);
+            });
+
+            document.querySelectorAll(`.drop-zone[data-part="${partNum}"]`).forEach(zone => {
+                zone.addEventListener('click', () => {
+                    if (isSubmitted) return;
+                    if (selectedChip) {
+                        if (zone.dataset.chipId) {
+                            const old = document.getElementById(zone.dataset.chipId);
+                            if (old) old.style.display = 'inline-block';
+                        }
+                        zone.textContent = selectedChip.dataset.word;
+                        zone.dataset.value = selectedChip.dataset.word;
+                        zone.dataset.chipId = selectedChip.id;
+                        zone.classList.add('filled');
+                        selectedChip.style.display = 'none';
+                        selectedChip.style.background = 'white';
+                        selectedChip.style.color = 'var(--primary-dark)';
+                        selectedChip = null;
+                    } else if (zone.dataset.chipId) {
+                        const old = document.getElementById(zone.dataset.chipId);
+                        if (old) old.style.display = 'inline-block';
+                        zone.textContent = "Thả vào đây";
+                        delete zone.dataset.value;
+                        delete zone.dataset.chipId;
+                        zone.classList.remove('filled');
+                    }
+                });
+            });
+        }
+
+        document.getElementById('quiz-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (isSubmitted) return;
+            if (!confirm("Bạn có chắc chắn muốn nộp bài không?")) return;
+            isSubmitted = true;
+
+            let totalScore = 0, correctItems = 0;
+            let wrongList = [];
+            const letters = ['A', 'B', 'C', 'D'];
+
+            mcqData.forEach((item, idx) => {
+                const selected = document.querySelector(`input[name="${item.id}"]:checked`);
+                const expBox = document.getElementById(`exp-${item.id}`);
+                const userVal = selected ? parseInt(selected.value) : -1;
+                document.querySelectorAll(`input[name="${item.id}"]`).forEach(i => i.disabled = true);
+
+                if (userVal === item.correct) {
+                    totalScore += 1; correctItems += 1;
+                    document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--success-bg)";
+                    expBox.className = "explanation-box correct";
+                    expBox.innerHTML = `<strong>✅ Chính xác!</strong> ${item.explanation}`;
+                } else {
+                    wrongList.push(`Câu ${idx + 1}`);
+                    if (userVal !== -1) document.getElementById(`lbl-${item.id}-${userVal}`).style.background = "var(--danger-bg)";
+                    document.getElementById(`lbl-${item.id}-${item.correct}`).style.background = "var(--success-bg)";
+                    expBox.className = "explanation-box wrong";
+                    expBox.innerHTML = `<strong>❌ Chưa đúng. Đáp án đúng là ${letters[item.correct]}:</strong><br>${item.explanation}`;
+                }
+                expBox.style.display = "block";
+            });
+
+            document.querySelectorAll('.drop-zone').forEach((zone, idx) => {
+                const userAns = zone.dataset.value || "";
+                const correctAns = zone.dataset.answer;
+                if (userAns === correctAns) {
+                    totalScore += 0.5; correctItems += 1;
+                    zone.style.background = "var(--success-bg)";
+                } else {
+                    zone.style.background = "var(--danger-bg)";
+                    wrongList.push(`Ô kéo thả ${idx + 1}`);
+                }
+            });
+
+            const finalScore = Math.round(totalScore * 10) / 10;
+            document.getElementById('final-score').textContent = `${finalScore}/10`;
+            document.getElementById('correct-count').textContent = `Đúng ${correctItems}/14 ý`;
+            document.getElementById('feedback-message').textContent = finalScore >= 8 ? "🌟 Xuất sắc!" : "👍 Đã hoàn thành bài kiểm tra!";
+
+            document.getElementById('quiz-form').style.display = 'none';
+            const resPanel = document.getElementById('result-panel');
+            resPanel.style.display = 'block';
+            resPanel.scrollIntoView({ behavior: 'smooth' });
+
+            lastReportData = {
+                timestamp: new Date().toLocaleString('vi-VN'),
+                name: studentInfo.name,
+                className: studentInfo.className,
+                score: finalScore,
+                correctCount: `${correctItems}/14`,
+                wrongDetails: wrongList.length ? wrongList.join(", ") : "Không có"
+            };
+
+            // Gửi dữ liệu ngầm không đồng bộ
+            fetch(WEBHOOK_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(lastReportData)
+            }).then(() => {
+                document.getElementById('status-message').textContent = "✅ Đã tự động gửi kết quả về Gmail giáo viên thành công!";
+            }).catch(() => {
+                document.getElementById('status-message').textContent = "⚠️ Không thể tự động gửi mail. Hãy dùng nút 'Tải file điểm' bên dưới!";
+            });
+        });
+
+        function exportReportCSV() {
+            if (!lastReportData) return;
+            const BOM = "\uFEFF";
+            const csv = BOM + "Thời gian,Họ tên,Lớp,Điểm,Số ý đúng,Câu sai\n" + 
+                `"${lastReportData.timestamp}","${lastReportData.name}","${lastReportData.className}",${lastReportData.score},"${lastReportData.correctCount}","${lastReportData.wrongDetails}"`;
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `KetQua_${lastReportData.className}_${lastReportData.name.replace(/\s+/g, '_')}.csv`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
