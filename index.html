@@ -295,7 +295,6 @@
         document.getElementById('quiz-form').addEventListener('submit', (e) => {
             e.preventDefault();
             if (isSubmitted) return;
-            if (!confirm("Bạn có chắc chắn muốn nộp bài không?")) return;
             isSubmitted = true;
 
             let totalScore = 0, correctItems = 0;
@@ -335,12 +334,26 @@
                 }
             });
 
+            const part2Zones = [...document.querySelectorAll('.drop-zone[data-part="2"]')];
+            const part2AllCorrect = part2Zones.every(zone => zone.dataset.value === zone.dataset.answer);
+            const part2Explanation = document.getElementById('exp-part2');
+            part2Explanation.className = `explanation-box ${part2AllCorrect ? 'correct' : 'wrong'}`;
+            part2Explanation.innerHTML = `<strong>${part2AllCorrect ? '✅ Chính xác!' : '📘 Đáp án cần nhớ:'}</strong> Vi sinh vật nhân sơ gồm vi khuẩn và Archaea. Vi sinh vật nhân thực gồm nấm, tảo đơn bào, động vật nguyên sinh và nấm, tảo đa bào kích thước hiển vi.`;
+            part2Explanation.style.display = 'block';
+
+            const part3Zones = [...document.querySelectorAll('.drop-zone[data-part="3"]')];
+            const part3AllCorrect = part3Zones.every(zone => zone.dataset.value === zone.dataset.answer);
+            const part3Explanation = document.getElementById('exp-part3');
+            part3Explanation.className = `explanation-box ${part3AllCorrect ? 'correct' : 'wrong'}`;
+            part3Explanation.innerHTML = `<strong>${part3AllCorrect ? '✅ Chính xác!' : '📘 Đáp án cần nhớ:'}</strong> Quang tự dưỡng dùng CO₂/HCO₃⁻ làm nguồn carbon; hoá tự dưỡng lấy năng lượng từ chất vô cơ; quang dị dưỡng lấy carbon từ chất hữu cơ; hoá dị dưỡng thường gặp ở nhiều vi khuẩn, nấm và động vật nguyên sinh.`;
+            part3Explanation.style.display = 'block';
+
             const finalScore = Math.round(totalScore * 10) / 10;
             document.getElementById('final-score').textContent = `${finalScore}/10`;
             document.getElementById('correct-count').textContent = `Đúng ${correctItems}/14 ý`;
             document.getElementById('feedback-message').textContent = finalScore >= 8 ? "🌟 Xuất sắc!" : "👍 Đã hoàn thành bài kiểm tra!";
 
-            document.getElementById('quiz-form').style.display = 'none';
+            document.querySelector('#quiz-form button[type="submit"]').style.display = 'none';
             const resPanel = document.getElementById('result-panel');
             resPanel.style.display = 'block';
             resPanel.scrollIntoView({ behavior: 'smooth' });
@@ -361,9 +374,9 @@
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(lastReportData)
             }).then(() => {
-                document.getElementById('status-message').textContent = "✅ Đã tự động gửi kết quả về Gmail giáo viên thành công!";
+                document.getElementById('status-message').textContent = "✅ Đã gửi yêu cầu gửi kết quả. Nếu giáo viên chưa nhận được, hãy tải file CSV dự phòng.";
             }).catch(() => {
-                document.getElementById('status-message').textContent = "⚠️ Không thể tự động gửi mail. Hãy dùng nút 'Tải file điểm' bên dưới!";
+                document.getElementById('status-message').textContent = "⚠️ Không thể gửi yêu cầu tự động. Hãy dùng nút 'Tải file điểm' bên dưới!";
             });
         });
 
